@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPY-GEOINT // Location Intelligence</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<canvas id="orbit-canvas"></canvas>
+<div class="scanline"></div>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <span class="mark">&#9737;</span>
+    <div class="masthead-text">
+      <div class="masthead-title">SPY-GEOINT</div>
+      <div class="masthead-sub">Location Intelligence Console</div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    <select id="case-select"></select>
+    <button class="btn btn-ghost" id="btn-new-case">+ NEW CASE</button>
+  </div>
+</header>
+
+<div id="new-case-form" class="new-case-form" style="display:none;">
+  <input type="text" id="new-case-label" placeholder="case label, e.g. subject/photo description">
+  <button class="btn btn-primary" id="btn-confirm-new-case">OPEN CASE</button>
+</div>
+
+<div id="no-case-banner" class="no-case-banner" style="display:none;">
+  No case open. Click <strong>+ NEW CASE</strong> above before uploading a photo or running any analysis.
+</div>
+
+<main class="console">
+
+  <!-- LEFT: image + shadow measurement -->
+  <section class="panel panel-image">
+    <div class="panel-tab">EXHIBIT</div>
+    <div class="panel-body">
+      <div class="field">
+        <input type="file" id="input-image-file" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+      <div class="image-stage" id="image-stage" style="display:none;">
+        <div class="canvas-wrap">
+          <img id="case-image" src="" alt="">
+          <canvas id="measure-canvas"></canvas>
+        </div>
+        <div class="measure-controls">
+          <div class="measure-instructions" id="measure-instructions">
+            Click the <b>base</b> and <b>top</b> of a vertical object, then the <b>tip of its shadow</b>.
+          </div>
+          <div class="measure-readout" id="measure-readout"></div>
+          <button class="btn btn-ghost" id="btn-reset-measurement">RESET MEASUREMENT</button>
+        </div>
+      </div>
+      <div class="results" id="results-exif"></div>
+
+      <div class="section-label">VISION-ASSISTED CLUES</div>
+      <div class="field-row">
+        <select id="input-vision-provider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (GPT-4o)</option>
+        </select>
+        <input type="password" id="input-vision-key" placeholder="your API key — never stored">
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="input-include-hypothesis"> Also ask for the model's own location hypothesis (unverified)</label>
+      <button class="btn btn-primary" id="btn-run-vision">EXTRACT VISUAL CLUES &#9656;</button>
+      <div class="results" id="results-vision"></div>
+    </div>
+  </section>
+
+  <!-- CENTER: the map -->
+  <section class="panel panel-map">
+    <div class="panel-tab">LOCATION MAP <span class="panel-tab-hint">— click to drop a candidate pin</span></div>
+    <div class="panel-body panel-body-map">
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot dot-exact"></span>EXIF (exact)</span>
+        <span class="legend-item"><span class="legend-dot dot-band"></span>Sun-calc band</span>
+        <span class="legend-item"><span class="legend-dot dot-candidate"></span>Candidate pin</span>
+      </div>
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: sun calc + reverse search + clues -->
+  <aside class="panel panel-side">
+    <div class="panel-tab">ANALYSIS</div>
+    <div class="panel-body">
+
+      <div class="section-label">SUN / SHADOW CALCULATOR</div>
+      <div class="field-row">
+        <input type="date" id="input-sun-date">
+        <input type="text" id="input-elevation" placeholder="elevation° (auto-fills)">
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="input-advanced-hour"> Advanced: I know the hour angle</label>
+      <input type="text" id="input-hour-angle" placeholder="hour angle in degrees" style="display:none;">
+      <button class="btn btn-primary" id="btn-run-suncalc">COMPUTE LATITUDE BAND &#9656;</button>
+      <div class="results" id="results-suncalc"></div>
+
+      <div class="section-label">REVERSE IMAGE SEARCH</div>
+      <input type="text" id="input-image-url" placeholder="public URL to this image, if hosted">
+      <button class="btn btn-ghost" id="btn-run-reverse">GENERATE SEARCH LINKS &#9656;</button>
+      <div class="results" id="results-reverse"></div>
+
+      <div class="section-label">CLUE LOG</div>
+      <div class="field-row">
+        <input type="text" id="input-manual-category" placeholder="category" style="flex:0 0 80px;">
+        <input type="text" id="input-manual-detail" placeholder="add a clue...">
+        <button class="btn btn-ghost" id="btn-add-clue" style="flex:0 0 auto; width:auto; padding:9px 14px;">ADD</button>
+      </div>
+      <div class="ticker" id="clue-list"></div>
+
+      <div class="section-label">HYPOTHESIS</div>
+      <textarea id="input-hypothesis" rows="4" placeholder="Your own reasoning — you make the call."></textarea>
+      <button class="btn btn-ghost" id="btn-save-hypothesis">SAVE</button>
+    </div>
+  </aside>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+services:
+  spy-geoint:
+    build: .
+    container_name: spy-geoint
+    ports:
+      - "127.0.0.1:8060:8060"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
