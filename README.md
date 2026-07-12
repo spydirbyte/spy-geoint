@@ -1,12 +1,6 @@
-```
-   ███████╗██████╗ ██╗   ██╗      ██████╗ ███████╗ ██████╗ ██╗███╗   ██╗████████╗
-   ██╔════╝██╔══██╗╚██╗ ██╔╝     ██╔════╝ ██╔════╝██╔═══██╗██║████╗  ██║╚══██╔══╝
-   ███████╗██████╔╝ ╚████╔╝█████╗██║  ███╗█████╗  ██║   ██║██║██╔██╗ ██║   ██║
-   ╚════██║██╔═══╝   ╚██╔╝ ╚════╝██║   ██║██╔══╝  ██║   ██║██║██║╚██╗██║   ██║
-   ███████║██║        ██║        ╚██████╔╝███████╗╚██████╔╝██║██║ ╚████║   ██║
-   ╚══════╝╚═╝        ╚═╝         ╚═════╝ ╚══════╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝   ╚═╝
-                     L O C A T I O N   I N T E L L I G E N C E
-```
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="SPY GEOINT - Location Intelligence">
+</p>
 
 **Developed by SPYDIRBYTE**
 
@@ -16,14 +10,14 @@
 
 Drop in a photo. Pull whatever EXIF it's hiding. Click a shadow to pin
 down a latitude band. Let a vision model call out signage, architecture,
-vegetation — anything that narrows the map. Every clue lands in one
+vegetation, anything that narrows the map. Every clue lands in one
 place, on one interactive map, and you make the final call.
 
 ---
 
-### What this actually does — and what it doesn't pretend to do
+### What this actually does, and what it doesn't pretend to do
 
-No tool anywhere — published, private, whatever — points at a random
+No tool anywhere, published, private, whatever, points at a random
 photo and hands you an exact address. Not this one either. Even Stanford's
 PIGEON, genuinely the best geolocation model out there, nails country and
 region consistently and city-level when you're lucky. That's the real
@@ -33,26 +27,26 @@ hype.
 What actually works, and works well: the same methodology Bellingcat and
 real GeoOSINT analysts run by hand, just a lot faster. Extract the clues,
 lay them out, let a human do the synthesis. This tool never states a
-final location on its own — it hands you evidence and gets out of the way.
+final location on its own, it hands you evidence and gets out of the way.
 
 ### What's in the box
 
 | Module | What it does | Notes |
 |---|---|---|
-| **Interactive map** | EXIF's exact point in teal. Sun-calc's candidate latitude as an amber band across every longitude. Your own working-theory pins in orange — click the map, drop a note | Leaflet, dark tiles |
+| **Interactive map** | EXIF's exact point in teal. Sun-calc's candidate latitude as an amber band across every longitude. Your own working-theory pins in orange, click the map, drop a note | Leaflet, dark tiles |
 | **EXIF/GPS pull** | Camera info, timestamp, GPS coordinates if they're in there | Local parsing, nothing leaves your machine for this one |
 | **Vision clue extraction** | Send the photo to Claude or GPT-4o (your own key), get back architecture, signage, vegetation, road conventions. Faces stay out of it, always. For OpenAI specifically, the model can now search the web mid-analysis to check distinctive visual patterns (road infrastructure style, signage) against real reference material, with sources shown so you can verify them yourself | Anthropic or OpenAI, BYOK |
-| **Shadow/sun calculator** | Click base → top → shadow tip on the photo itself. Real solar-position trig turns that into a sun elevation angle, then a candidate latitude band | Verified against actual astronomy, not just trusted on sight — see below |
-| **Reverse image search** | One-click Google Lens / Yandex / TinEye links | Needs a public URL to the image — can't reverse-search a file sitting only on your disk |
+| **Shadow/sun calculator** | Click base, top, shadow tip on the photo itself. Real solar-position trig turns that into a sun elevation angle, then a candidate latitude band | Verified against actual astronomy, not just trusted on sight, see below |
+| **Reverse image search** | One-click Google Lens / Yandex / TinEye links | Needs a public URL to the image, can't reverse-search a file sitting only on your disk |
 | **Clue log + hypothesis** | Everything above logs itself. Add your own notes. Write your actual reasoning in the hypothesis box | You close the case, not the software |
 
 ### The shadow calculator, no hand-waving
 
 A shadow's angle tells you the sun's elevation at that instant. Pair it
-with a date and you can back-solve for latitude — but at solar noon
+with a date and you can back-solve for latitude, but at solar noon
 you'll get **two** candidates, mirrored across the equator relative to
 where the sun's actually overhead that day. That's not a bug. Elevation
-alone can't tell you which side you're standing on — you need a second
+alone can't tell you which side you're standing on, you need a second
 clue (season, vegetation, a compass direction in frame) to break the tie.
 
 The math (Cooper's equation for solar declination, then the standard
@@ -63,36 +57,36 @@ shipped, not just eyeballed:
   Cancer, 23.44°N. Correct.
 - Equinox, solar noon, ~90° elevation → resolves to the equator. Correct.
 
-That's why the map draws a **band**, not a pin, for a sun-calc result —
+That's why the map draws a **band**, not a pin, for a sun-calc result,
 the technique only ever constrains latitude, so drawing anything tighter
 would be lying to you with pixels. Narrow it yourself with the other
 modules.
 
 One real limitation worth knowing: the click-based measurement assumes
 the object and its shadow both sit roughly in the photographed plane.
-Heavy perspective distortion throws it off — treat the angle as a solid
+Heavy perspective distortion throws it off, treat the angle as a solid
 estimate, not a lab instrument reading.
 
 ### The optional AI hypothesis
 
-By default the vision model only reports what it sees — no location
+By default the vision model only reports what it sees, no location
 guess. There's a checkbox, off by default, that also asks it for one.
 
 Why it exists: modern vision models genuinely can geolocate a lot of
 photos on their own, especially anything recognizable. Pretending they
 can't would just be a different flavor of dishonest. So the option's
-there — but for OpenAI specifically, turning it on now gets you
+there, but for OpenAI specifically, turning it on now gets you
 **structured, ranked candidates** instead of one free-text paragraph:
 country and region, a confidence level (low/medium/high), the specific
 evidence behind each one, and concrete search queries to go verify or
 rule it out yourself, each with a one-click search link. Every candidate
 still comes back clearly boxed off, tagged as unverified, a lead to
 check, not a verdict. It never touches the person-identification
-restriction either way — that line doesn't move regardless of this
+restriction either way, that line doesn't move regardless of this
 toggle. Anthropic still returns a single free-text hypothesis for now.
 
 The exact prompt and schema sent to the model live in
-`modules/vision_analysis.py` — nothing hidden, go read it.
+`modules/vision_analysis.py`, nothing hidden, go read it.
 
 ### Web-search-augmented analysis (OpenAI only)
 
@@ -142,7 +136,7 @@ docker compose up --build
 ```
 
 Open **http://127.0.0.1:8060**. New case, upload a photo, work through
-the panels. API keys are per-request only — nothing gets stored, nothing
+the panels. API keys are per-request only, nothing gets stored, nothing
 bills on anyone's account but whoever pastes their own key in.
 
 ### Structure
@@ -164,4 +158,4 @@ bills on anyone's account but whoever pastes their own key in.
 
 ### License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
